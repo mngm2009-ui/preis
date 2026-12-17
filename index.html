@@ -204,7 +204,7 @@
 
     <div class="info-box">
         <strong>جاهز لطابعة الملصقات الحرارية (50×30 مم):</strong><br>
-        المقاس الافتراضي مضبوط الآن على <strong>5 × 3 سم</strong> (ملصق واحد لكل صفحة PDF مطابقة تماماً لمقاس الطابعة). يتجاهل صفوف المجموع والعناوين تلقائياً (مثل <code>Gesamt</code> و<code>مواد جديده</code>)، ويترجم الاسم والماركة تلقائياً مع توزيع <strong>2/3 للسعر</strong> و<strong>1/3 للوزن</strong> وتوسيط كامل للسعر.
+        المقاس الافتراضي مضبوط على <strong>5 × 3 سم</strong> (ملصق واحد لكل صفحة PDF مطابقة لمقاس الطابعة). يتجاهل صفوف المجموع والعناوين تلقائياً (مثل <code>Gesamt</code> و<code>مواد جديده</code>)، ويترجم الاسم والماركة تلقائياً مع توزيع <strong>2/3 للسعر</strong> و<strong>1/3 للوزن</strong> وتوسيط كامل للسعر، وإصلاح قص الحروف السفلية.
     </div>
 
     <div class="form-group">
@@ -647,7 +647,7 @@
         return Math.max(minFontPx, Math.round(maxFontPx * Math.pow(ratio, 0.72) * 10) / 10);
     }
 
-    // بناء البطاقة بالتصميم الجديد (متناسقة تلقائياً مع 50×30 مم أو أي مقاس آخر)
+    // بناء البطاقة بالتصميم الجديد (مع إصلاح قص أسفل الحروف)
     function createTicketHTML(row, tw, th, fontScale, boxBorder) {
         const arabicName = normalizeText(row['Produkt'] || row['الاسم (عربي)'] || row['الاسم'] || row['name'] || '');
         const arabicBrand = normalizeText(row['Kategorie'] || row['الماركة'] || row['الشركة'] || '');
@@ -693,31 +693,31 @@
                 </div>
             </div>
 
-            <!-- الوسط: الأسماء والماركات متقابلة تماماً -->
-            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: ${1 * fontScale}mm; padding: ${1 * fontScale}mm 0; overflow: hidden;">
+            <!-- الوسط: الأسماء والماركات متقابلة تماماً (مع إصلاح قص أسفل الحروف) -->
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: ${0.4 * fontScale}mm; padding: ${0.6 * fontScale}mm 0; overflow: visible;">
                 <!-- سطر الاسم -->
-                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 4px; width: 100%;">
-                    <div style="font-size: ${deNameSize}px; font-weight: 800; color: #0f172a; direction: ltr; text-align: left; max-width: 49%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; width: 100%; overflow: visible;">
+                    <div style="font-size: ${deNameSize}px; font-weight: 800; color: #0f172a; direction: ltr; text-align: left; max-width: 49%; white-space: nowrap; overflow: visible; line-height: 1.45; padding-bottom: 2px;">
                         ${latinName}
                     </div>
-                    <div style="font-size: ${arNameSize}px; font-weight: 800; color: #0f172a; direction: rtl; text-align: right; max-width: 49%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15;">
+                    <div style="font-size: ${arNameSize}px; font-weight: 800; color: #0f172a; direction: rtl; text-align: right; max-width: 49%; white-space: nowrap; overflow: visible; line-height: 1.45; padding-bottom: 2px;">
                         ${arabicName}
                     </div>
                 </div>
                 <!-- سطر الماركة (يظهر فقط إذا وجدت ماركة) -->
                 ${arabicBrand ? `
-                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 4px; width: 100%;">
-                    <div style="font-size: ${deBrandSize}px; font-weight: 600; color: #475569; direction: ltr; text-align: left; max-width: 49%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; width: 100%; overflow: visible;">
+                    <div style="font-size: ${deBrandSize}px; font-weight: 600; color: #475569; direction: ltr; text-align: left; max-width: 49%; white-space: nowrap; overflow: visible; line-height: 1.4; padding-bottom: 2px;">
                         ${latinBrand}
                     </div>
-                    <div style="font-size: ${arBrandSize}px; font-weight: 600; color: #475569; direction: rtl; text-align: right; max-width: 49%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1;">
+                    <div style="font-size: ${arBrandSize}px; font-weight: 600; color: #475569; direction: rtl; text-align: right; max-width: 49%; white-space: nowrap; overflow: visible; line-height: 1.4; padding-bottom: 2px;">
                         ${arabicBrand}
                     </div>
                 </div>` : ''}
             </div>
 
             <!-- الأسفل: 1/3 للوزن يساراً و 2/3 للسعر يميناً -->
-            <div style="display: flex; gap: ${2 * fontScale}mm; height: ${14 * fontScale}mm; align-items: stretch;">
+            <div style="display: flex; gap: ${2 * fontScale}mm; height: ${13 * fontScale}mm; align-items: stretch;">
                 <!-- مربع الوزن (1/3) -->
                 <div style="flex: 1; background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 1px;">
                     <div style="font-size: ${14 * fontScale}px; font-weight: 800; color: #0f172a; line-height: 1.05; direction: ltr;">
@@ -759,7 +759,6 @@
         const th_cm = parseFloat(heightInput.value) || 3;
         const tw = tw_cm * 10; // مم
         const th = th_cm * 10; // مم
-        // مقياس الخط محسوب بدقة ليلائم 50×30 مم أو أي مقاس آخر
         const fontScale = Math.min(tw_cm / 7, th_cm / 4.5);
 
         const printArea = document.getElementById('printArea');
@@ -781,7 +780,6 @@
             ticketsPerPage = 2;
             doc = new jsPDF({ orientation: pdfOrientation, unit: 'mm', format: pdfFormat });
         } else {
-            // ملصق مفرد مطابق تماماً لمقاس الطابعة (افتراضياً 50×30 مم)
             pdfFormat = [tw, th];
             pdfOrientation = tw > th ? 'landscape' : 'portrait';
             ticketsPerPage = 1;
