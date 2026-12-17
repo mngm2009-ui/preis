@@ -6,16 +6,15 @@
     <title>مولد ملصقات نجوم ماركت - PDF المباشر الآمن</title>
     <!-- مكتبة قراءة الإكسل و CSV -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <!-- مكتبة توليد الباركود -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
-    <!-- مكتبات توليد الـ PDF الاحترافية (تمنع انهيار الآيفون) -->
+    <!-- مكتبات توليد الـ PDF الاحترافية -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    
+
     <style>
         :root {
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
+            --primary: #1e293b;
+            --primary-hover: #0f172a;
+            --accent: #4f46e5;
             --bg-color: #f8fafc;
             --card-bg: #ffffff;
             --text-color: #1e293b;
@@ -37,23 +36,23 @@
         }
 
         .container {
-            max-width: 800px;
+            max-width: 820px;
             margin: 0 auto;
             background: var(--card-bg);
-            padding: 30px;
+            padding: 28px;
             border-radius: 16px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
         }
 
         h1 {
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
             color: var(--primary);
             font-size: 22px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         label {
@@ -79,8 +78,14 @@
             gap: 15px;
         }
 
+        @media (max-width: 600px) {
+            .dimensions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .btn {
-            background-color: var(--primary);
+            background-color: var(--accent);
             color: white;
             border: none;
             padding: 14px 20px;
@@ -94,7 +99,7 @@
         }
 
         .btn:hover {
-            background-color: var(--primary-hover);
+            background-color: #4338ca;
         }
 
         .btn:disabled {
@@ -111,7 +116,6 @@
             font-weight: bold;
             border-radius: 5px;
             cursor: pointer;
-            transition: background-color 0.2s;
         }
 
         .btn-offer:hover {
@@ -121,7 +125,7 @@
         .info-box {
             background: #e0f2fe;
             color: #0369a1;
-            padding: 12px;
+            padding: 12px 14px;
             border-radius: 8px;
             font-size: 13px;
             margin-bottom: 20px;
@@ -136,18 +140,20 @@
             padding: 15px;
             background: #f8fafc;
         }
-        
+
         .list-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
             margin-bottom: 10px;
             padding-bottom: 10px;
             border-bottom: 2px solid #cbd5e1;
         }
 
         #productList {
-            max-height: 250px;
+            max-height: 280px;
             overflow-y: auto;
             padding-left: 5px;
         }
@@ -156,9 +162,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 5px;
+            padding: 10px 6px;
             border-bottom: 1px solid #e2e8f0;
-            transition: background 0.2s;
         }
 
         .product-item label {
@@ -171,12 +176,24 @@
             font-weight: normal;
         }
 
-        /* هذا القسم مخفي ويُستخدم لرسم البطاقات وتحويلها إلى PDF دون أن تظهر للمستخدم */
-        #printArea { 
-            position: absolute; 
-            left: -9999px; 
-            top: 0; 
-            direction: ltr; /* LTR ضروري جداً لمنع انقلاب الإحداثيات عند دوران البطاقة */
+        .item-meta {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .item-sub {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        /* منطقة الرسم المخفية لتوليد PDF بدون انقلاب الإحداثيات */
+        #printArea {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            direction: ltr;
         }
     </style>
 </head>
@@ -184,10 +201,10 @@
 
 <div class="container">
     <h1>مولد ملصقات نجوم ماركت (تصدير PDF المستقر)</h1>
-    
+
     <div class="info-box">
-        <strong>وداعاً لمشاكل طباعة الآيفون:</strong><br>
-        تم إلغاء فتح شاشة الطباعة من المتصفح. البرنامج الآن يولد ملف <strong>PDF</strong> حقيقي وداخلي ويقوم بتنزيله لجهازك بمقاسات محكمة لا يمكن للجوال تغييرها.
+        <strong>مميزات النسخة الجديدة:</strong><br>
+        يتجاهل صفوف المجموع والعناوين تلقائياً (مثل <code>Gesamt</code> و<code>مواد جديده</code>)، ويترجم الاسم والماركة تلقائياً إلى الألماني/اللاتيني، مع تصميم جديد بدون باركود وتوزيع <strong>2/3 للسعر</strong> و<strong>1/3 للوزن</strong> وتوسيط كامل للسعر.
     </div>
 
     <div class="form-group">
@@ -195,10 +212,10 @@
         <input type="file" id="excelFile" accept=".xlsx, .xls, .csv">
     </div>
 
-    <div class="dimensions-grid" style="grid-template-columns: 1fr; margin-bottom: 15px;">
+    <div class="dimensions-grid" style="grid-template-columns: 1fr; margin-bottom: 10px;">
         <div class="form-group">
             <label>نوع التصدير (PDF):</label>
-            <select id="printModeSelect" style="border-color: var(--primary); font-weight: bold; color: var(--primary);">
+            <select id="printModeSelect" style="border-color: var(--accent); font-weight: bold; color: var(--accent);">
                 <option value="zebra_roll" selected>رول زيبرا المزدوج (ملف مقاسه 6 سم عرض × 15 سم طول)</option>
                 <option value="zebra">طابعة زيبرا مفردة (ملصق واحد لكل صفحة)</option>
                 <option value="a4">ورق A4 عادي (شبكة ملصقات للقص)</option>
@@ -227,10 +244,10 @@
 
     <div id="selectionContainer">
         <div class="list-header">
-            <strong>اختر المنتجات للتصدير:</strong>
+            <strong id="countLabel">اختر المنتجات للتصدير:</strong>
             <div style="display: flex; gap: 15px; align-items: center;">
                 <button type="button" id="selectOffersBtn" class="btn-offer">تحديد العروض فقط</button>
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--primary); font-weight:bold; margin:0;">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--accent); font-weight:bold; margin:0;">
                     <input type="checkbox" id="selectAllCheckbox" checked>
                     تحديد الكل
                 </label>
@@ -251,6 +268,13 @@
     const widthInput = document.getElementById('widthInput');
     const heightInput = document.getElementById('heightInput');
     const printModeSelect = document.getElementById('printModeSelect');
+    const excelFileInput = document.getElementById('excelFile');
+    const generateBtn = document.getElementById('generateBtn');
+    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    const selectOffersBtn = document.getElementById('selectOffersBtn');
+    const selectionContainer = document.getElementById('selectionContainer');
+    const productList = document.getElementById('productList');
+    const countLabel = document.getElementById('countLabel');
 
     printModeSelect.addEventListener('change', (e) => {
         if (e.target.value === 'zebra_roll') {
@@ -272,12 +296,178 @@
         }
     });
 
-    const excelFileInput = document.getElementById('excelFile');
-    const generateBtn = document.getElementById('generateBtn');
-    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
-    const selectOffersBtn = document.getElementById('selectOffersBtn');
-    const selectionContainer = document.getElementById('selectionContainer');
-    const productList = document.getElementById('productList');
+    // قاموس ترجمة الماركات
+    const brandDictionary = {
+        'الشهيه': 'Al-Shahia',
+        'الشهية': 'Al-Shahia',
+        'شهيه': 'Al-Shahia',
+        'شهية': 'Al-Shahia',
+        'الدانة': 'Al-Dana',
+        'الدانة ': 'Al-Dana',
+        'الدانة': 'Al-Dana',
+        'دانه': 'Dana',
+        'دانة': 'Dana',
+        'محمود': 'Mahmoud',
+        'الوزة': 'Al-Wazah',
+        'الوزه': 'Al-Wazah',
+        'الدرة': 'Al-Durra',
+        'الدره': 'Al-Durra',
+        'خيرات الشام': 'Khairat Al-Sham',
+        'خيرات شام': 'Khairat Al-Sham',
+        'خيرات الريان': 'Khairat Al-Rayan',
+        'يوركاوغلو': 'Yörükoğlu',
+        'داماس': 'Damas',
+        'بهار اوغلو': 'Baharoğlu',
+        'جنات عدن': 'Jannat Adn',
+        'معدنلي': 'Madenli',
+        'زكية': 'Zakia',
+        'زكيه': 'Zakia',
+        'tat': 'TAT',
+        'miau': 'MIAU'
+    };
+
+    // قاموس ترجمة المنتجات والكلمات الشائعة إلى الألمانية
+    const phraseDictionary = [
+        { ar: 'رز حبه قصيرة', de: 'Rundkornreis' },
+        { ar: 'رز حبة قصيرة', de: 'Rundkornreis' },
+        { ar: 'رز بسمتي سيلا', de: 'Basmati Sella Reis' },
+        { ar: 'رز بسمتي', de: 'Basmati Reis' },
+        { ar: 'برغل مع شعيريه', de: 'Bulgur mit Nudeln' },
+        { ar: 'برغل بشعيريه', de: 'Bulgur mit Nudeln' },
+        { ar: 'برغل مع شعيرية', de: 'Bulgur mit Nudeln' },
+        { ar: 'برغل بشعيرية', de: 'Bulgur mit Nudeln' },
+        { ar: 'برغل بني', de: 'Brauner Bulgur' },
+        { ar: 'برغل ناعم', de: 'Feiner Bulgur' },
+        { ar: 'برغل وسط', de: 'Mittlerer Bulgur' },
+        { ar: 'برغل خشن', de: 'Grober Bulgur' },
+        { ar: 'فاصوليه كلاوي', de: 'Kidneybohnen' },
+        { ar: 'فاصوليه حب', de: 'Weiße Bohnen' },
+        { ar: 'فاصوليا حب', de: 'Weiße Bohnen' },
+        { ar: 'حمص حب', de: 'Kichererbsen' },
+        { ar: 'عدس اخضر', de: 'Grüne Linsen' },
+        { ar: 'عدس حب', de: 'Braune Linsen' },
+        { ar: 'ذره صفراء', de: 'Gelber Mais' },
+        { ar: 'فول حب', de: 'Ackerbohnen' },
+        { ar: 'معكرونه ايراني', de: 'Iranische Pasta' },
+        { ar: 'معكرونة ايراني', de: 'Iranische Pasta' }
+    ];
+
+    const wordDictionary = {
+        'رز': 'Reis',
+        'أرز': 'Reis',
+        'برغل': 'Bulgur',
+        'حنطه': 'Weizen',
+        'حنطة': 'Weizen',
+        'فاصوليه': 'Bohnen',
+        'فاصوليا': 'Bohnen',
+        'حمص': 'Kichererbsen',
+        'عدس': 'Linsen',
+        'فريكة': 'Freekeh',
+        'فريكه': 'Freekeh',
+        'ذره': 'Mais',
+        'ذرة': 'Mais',
+        'فول': 'Bohnen',
+        'كسكس': 'Couscous',
+        'لازانيا': 'Lasagne',
+        'معكرونه': 'Pasta',
+        'معكرونة': 'Pasta',
+        'شعيريه': 'Fadennudeln',
+        'شعيرية': 'Fadennudeln',
+        'ناعم': 'fein',
+        'وسط': 'mittel',
+        'خشن': 'grob',
+        'بني': 'braun',
+        'اخضر': 'grün',
+        'أخضر': 'grün',
+        'اصفر': 'gelb',
+        'أصفر': 'gelb',
+        'احمر': 'rot',
+        'أحمر': 'rot',
+        'حب': 'ganz',
+        'كلاوي': 'Kidney',
+        'مع': 'mit'
+    };
+
+    const charTranslit = {
+        'ا':'a','أ':'a','إ':'i','آ':'a','ب':'b','ت':'t','ث':'th','ج':'j','ح':'h','خ':'kh',
+        'د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z',
+        'ع':'a','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','ة':'a',
+        'و':'w','ي':'y','ى':'a','ئ':'e','ء':''
+    };
+
+    function transliterateArabic(text) {
+        if (!text) return '';
+        return text.split(/\s+/).map(word => {
+            if (!/[\u0600-\u06FF]/.test(word)) return word;
+            let out = '';
+            for (const ch of word) {
+                out += (charTranslit[ch] !== undefined) ? charTranslit[ch] : ch;
+            }
+            return out.charAt(0).toUpperCase() + out.slice(1);
+        }).join(' ');
+    }
+
+    function normalizeText(str) {
+        return String(str || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function translateBrand(brandAr) {
+        const clean = normalizeText(brandAr);
+        if (!clean) return '';
+        if (!/[\u0600-\u06FF]/.test(clean)) return clean;
+
+        const lower = clean.toLowerCase();
+        if (brandDictionary[lower]) return brandDictionary[lower];
+        if (brandDictionary[clean]) return brandDictionary[clean];
+
+        return transliterateArabic(clean);
+    }
+
+    function translateProduct(nameAr) {
+        let clean = normalizeText(nameAr);
+        if (!clean) return '';
+        if (!/[\u0600-\u06FF]/.test(clean)) return clean;
+
+        // مطابقة العبارات الشائعة أولاً
+        for (const item of phraseDictionary) {
+            if (clean.includes(item.ar)) {
+                let remainder = normalizeText(clean.replace(item.ar, ''));
+                if (!remainder) return item.de;
+                return `${item.de} ${translateBrand(remainder)}`;
+            }
+        }
+
+        // ترجمة كلمة بكلمة مع دعم الماركات المدمجة داخل اسم المنتج
+        const words = clean.split(' ');
+        const translated = words.map(w => {
+            const wLow = w.toLowerCase();
+            if (!/[\u0600-\u06FF]/.test(w)) return w;
+            if (brandDictionary[w] || brandDictionary[wLow]) return brandDictionary[w] || brandDictionary[wLow];
+            if (wordDictionary[w] || wordDictionary[wLow]) return wordDictionary[w] || wordDictionary[wLow];
+            return transliterateArabic(w);
+        });
+
+        return translated.join(' ');
+    }
+
+    function isValidProductRow(row) {
+        const rawId = normalizeText(row['#'] || '');
+        const name = normalizeText(row['Produkt'] || row['الاسم (عربي)'] || row['الاسم'] || row['name'] || '');
+        const priceRaw = normalizeText(row['Preis'] || row['السعر الأساسي'] || row['السعر'] || row['price'] || '');
+
+        // تجاهل صفوف المجموع أو العناوين الجانبية
+        const ignoredKeywords = ['gesamt', 'summe', 'total', 'مواد جديده', 'مواد جديدة', 'المجموع'];
+        if (ignoredKeywords.some(k => rawId.toLowerCase().includes(k) || name.toLowerCase().includes(k))) {
+            return false;
+        }
+
+        if (!name || !priceRaw) return false;
+
+        const priceNum = parseFloat(priceRaw.replace(/[^\d.,]/g, '').replace(',', '.'));
+        if (isNaN(priceNum) || priceNum <= 0) return false;
+
+        return true;
+    }
 
     excelFileInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
@@ -296,21 +486,22 @@
                     const data = new Uint8Array(e.target.result);
                     workbook = XLSX.read(data, { type: 'array' });
                 }
-                
+
                 const firstSheetName = workbook.SheetNames[0];
                 const worksheet = workbook.Sheets[firstSheetName];
-                
-                parsedExcelData = XLSX.utils.sheet_to_json(worksheet, { defval: "", raw: false });
-                
+                const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: "", raw: false });
+
+                // تصفية الصفوف الصالحة فقط
+                parsedExcelData = rawRows.filter(isValidProductRow);
+
                 if (parsedExcelData.length === 0) {
-                    alert('الملف فارغ أو غير صالح!');
+                    alert('الملف فارغ أو لا يحتوي على منتجات صالحة!');
                     selectionContainer.style.display = 'none';
                     generateBtn.disabled = true;
                     return;
                 }
 
                 renderProductList(parsedExcelData);
-
             } catch (err) {
                 console.error(err);
                 alert('حدث خطأ أثناء قراءة الملف.');
@@ -331,21 +522,31 @@
         selectionContainer.style.display = 'block';
         generateBtn.disabled = false;
         selectAllCheckbox.checked = true;
+        countLabel.innerText = `اختر المنتجات للتصدير (${data.length} منتج):`;
 
         data.forEach((row, index) => {
-            let name = row['Produkt'] || row['الاسم (عربي)'] || row['الاسم'] || row['name'] || `منتج غير معروف (${index + 1})`;
-            let basePrice = row['Preis'] || row['السعر الأساسي'] || row['السعر'] || row['price'] || '';
-            let offerPrice = row['سعر العرض'] || row['Offer Price'] || row['Angebotspreis'] || row['offer'] || '';
-            
-            let hasOffer = offerPrice !== undefined && offerPrice !== null && String(offerPrice).trim() !== "" && String(offerPrice).trim().toLowerCase() !== "nan";
-            let displayPrice = hasOffer ? `<span style="text-decoration:line-through; color:#94a3b8; font-size:11px; margin-right:5px;">${basePrice}</span> <span style="color:#d32f2f;">${offerPrice} €</span>` : `<span style="color:#1e293b;">${basePrice} €</span>`;
+            const name = normalizeText(row['Produkt'] || row['الاسم (عربي)'] || row['الاسم'] || row['name'] || '');
+            const brand = normalizeText(row['Kategorie'] || row['الماركة'] || row['الشركة'] || '');
+            const basePrice = row['Preis'] || row['السعر الأساسي'] || row['السعر'] || row['price'] || '';
+            const offerPrice = row['سعر العرض'] || row['Offer Price'] || row['Angebotspreis'] || row['offer'] || '';
+
+            const hasOffer = offerPrice !== undefined && offerPrice !== null && String(offerPrice).trim() !== "" && String(offerPrice).trim().toLowerCase() !== "nan";
+            const displayPrice = hasOffer
+                ? `<span style="text-decoration:line-through; color:#94a3b8; font-size:11px; margin-right:5px;">${basePrice}</span> <span style="color:#d32f2f;">${offerPrice} €</span>`
+                : `<span style="color:#1e293b;">${basePrice} €</span>`;
+
+            const deName = normalizeText(row['DE Name'] || row['de name'] || row['الاسم (ألماني/لاتيني)'] || row['Translated'] || '') || translateProduct(name);
+            const deBrand = translateBrand(brand);
 
             const item = document.createElement('div');
             item.className = 'product-item';
             item.innerHTML = `
                 <label>
                     <input type="checkbox" class="product-cb" value="${index}" checked>
-                    <span style="flex: 1; font-weight: bold; color: #1e293b;">${name}</span>
+                    <div class="item-meta">
+                        <span style="font-weight: bold; color: #1e293b;">${name} ${brand ? `<span style="color:#475569; font-weight:normal;">(${brand})</span>` : ''}</span>
+                        <span class="item-sub" dir="ltr" style="text-align:right;">${deName}${deBrand ? ` • ${deBrand}` : ''}</span>
+                    </div>
                     <span style="font-weight: bold;" dir="ltr">${displayPrice}</span>
                 </label>
             `;
@@ -362,17 +563,15 @@
     }
 
     selectAllCheckbox.addEventListener('change', (e) => {
-        const checkboxes = document.querySelectorAll('.product-cb');
-        checkboxes.forEach(cb => cb.checked = e.target.checked);
+        document.querySelectorAll('.product-cb').forEach(cb => cb.checked = e.target.checked);
     });
 
     selectOffersBtn.addEventListener('click', () => {
         const checkboxes = document.querySelectorAll('.product-cb');
         let offerCount = 0;
         checkboxes.forEach(cb => {
-            const index = cb.value;
-            const row = parsedExcelData[index];
-            let offerPriceRaw = row['سعر العرض'] || row['Offer Price'] || row['Angebotspreis'] || row['offer'] || '';
+            const row = parsedExcelData[cb.value];
+            const offerPriceRaw = row['سعر العرض'] || row['Offer Price'] || row['Angebotspreis'] || row['offer'] || '';
             const hasOffer = offerPriceRaw !== undefined && offerPriceRaw !== null && String(offerPriceRaw).trim() !== "" && String(offerPriceRaw).trim().toLowerCase() !== "nan";
             cb.checked = hasOffer;
             if (hasOffer) offerCount++;
@@ -385,13 +584,13 @@
         if (!w) return '';
         let western = String(w).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
         let numMatch = western.match(/[\d.,]+/);
-        if (!numMatch) return western; 
+        if (!numMatch) return western;
         let num = numMatch[0];
         let lower = western.toLowerCase();
-        
+
         let isStuck = ['ظرف', 'قطعه', 'قطعة', 'حبه', 'حبة', 'حبات', 'قطع', 'كيس', 'اكياس'].some(k => western.includes(k));
         if (isStuck) return `${num} Stk`;
-        
+
         if (lower.includes('ml') || lower.includes('مل')) return `${num} ml`;
         if (lower.includes('l') || lower.includes('لتر') || lower.includes('ل')) return `${num} L`;
         if (lower.includes('kg') || lower.includes('كيلو') || lower.includes('كغ')) return `${num} kg`;
@@ -409,15 +608,15 @@
         if (!priceStr || !weightStr) return '';
         let cleanPrice = parseFloat(String(priceStr).replace(/[^\d.,]/g, '').replace(',', '.'));
         if (isNaN(cleanPrice) || cleanPrice === 0) return '';
-        
+
         let wLower = String(weightStr).toLowerCase().trim();
-        if (wLower.includes('stk')) return ''; 
-        
+        if (wLower.includes('stk')) return '';
+
         let numMatch = wLower.match(/([\d.,]+)/);
         if (!numMatch) return '';
         let val = parseFloat(numMatch[1].replace(',', '.'));
         if (isNaN(val) || val === 0) return '';
-        
+
         let unit = '';
         if (wLower.includes('kg') || wLower.includes('كيلو')) unit = 'kg';
         else if (wLower.includes('g') || wLower.includes('gr') || wLower.includes('غ')) unit = 'g';
@@ -426,13 +625,13 @@
         else return '';
 
         let totalKgOrL = 0;
-        let targetUnit = 'Kg';
-        
-        if (unit === 'g') { totalKgOrL = val / 1000; targetUnit = 'Kg'; }
-        else if (unit === 'kg') { totalKgOrL = val; targetUnit = 'Kg'; }
+        let targetUnit = 'kg';
+
+        if (unit === 'g') { totalKgOrL = val / 1000; targetUnit = 'kg'; }
+        else if (unit === 'kg') { totalKgOrL = val; targetUnit = 'kg'; }
         else if (unit === 'ml') { totalKgOrL = val / 1000; targetUnit = 'L'; }
         else if (unit === 'l') { totalKgOrL = val; targetUnit = 'L'; }
-        
+
         if (totalKgOrL > 0) {
             let grundPrice = (cleanPrice / totalKgOrL).toFixed(2);
             return `${grundPrice.replace('.', ',')} €/${targetUnit}`;
@@ -440,68 +639,109 @@
         return '';
     }
 
-    // بناء البطاقة
-    function createTicketHTML(row, tw, th, fontScale, index, boxBorder) {
-        let arabicName = row['Produkt'] || row['الاسم (عربي)'] || row['الاسم'] || row['name'] || '';
-        let latinName = row['DE Name'] || row['de name'] || row['الاسم (ألماني/لاتيني)'] || row['Translated'] || '';
-        let weightRaw = row['Beschreibung'] || row['الوزن'] || row['Unnamed: 4'] || '';
-        let barcode = row['Barcode'] || row['الباركود'] || row['barcode'] || '';
-        let basePriceRaw = row['Preis'] || row['السعر الأساسي'] || row['السعر'] || row['price'] || '';
-        let offerPriceRaw = row['سعر العرض'] || row['Offer Price'] || row['Angebotspreis'] || row['offer'] || '';
+    // تصغير تلقائي للخط لمنع تراكب الأسماء الطويلة
+    function autoFitText(text, maxFontPx, minFontPx, maxCharsNormal) {
+        const len = (text || '').length;
+        if (len <= maxCharsNormal) return maxFontPx;
+        const ratio = maxCharsNormal / len;
+        return Math.max(minFontPx, Math.round(maxFontPx * Math.pow(ratio, 0.72) * 10) / 10);
+    }
+
+    // بناء البطاقة بالتصميم الجديد (بدون باركود، 2/3 سعر، 1/3 وزن، أسماء متقابلة)
+    function createTicketHTML(row, tw, th, fontScale, boxBorder) {
+        const arabicName = normalizeText(row['Produkt'] || row['الاسم (عربي)'] || row['الاسم'] || row['name'] || '');
+        const arabicBrand = normalizeText(row['Kategorie'] || row['الماركة'] || row['الشركة'] || '');
+        const latinName = normalizeText(row['DE Name'] || row['de name'] || row['الاسم (ألماني/لاتيني)'] || row['Translated'] || '') || translateProduct(arabicName);
+        const latinBrand = translateBrand(arabicBrand);
+
+        const weightRaw = row['Beschreibung'] || row['الوزن'] || row['Unnamed: 4'] || '';
+        const basePriceRaw = row['Preis'] || row['السعر الأساسي'] || row['السعر'] || row['price'] || '';
+        const offerPriceRaw = row['سعر العرض'] || row['Offer Price'] || row['Angebotspreis'] || row['offer'] || '';
 
         const weight = formatWeight(weightRaw);
         const hasOffer = offerPriceRaw !== undefined && offerPriceRaw !== null && String(offerPriceRaw).trim() !== "" && String(offerPriceRaw).trim().toLowerCase() !== "nan";
-        const boxBgColor = hasOffer ? '#7f1d1d' : '#1e293b'; 
-        
+        const boxBgColor = hasOffer ? '#991b1b' : '#1e293b';
+
         const mainPriceNum = hasOffer ? cleanPriceVal(offerPriceRaw) : cleanPriceVal(basePriceRaw);
         const oldPriceNum = hasOffer ? cleanPriceVal(basePriceRaw) : '';
         const grundpreisText = calculateGrundpreis(mainPriceNum, weight);
 
+        // حساب أحجام الخطوط التلقائية للأسماء والماركات
+        const arNameSize = autoFitText(arabicName, 14 * fontScale, 8.5 * fontScale, 15);
+        const deNameSize = autoFitText(latinName, 12.5 * fontScale, 8 * fontScale, 16);
+        const arBrandSize = autoFitText(arabicBrand, 11 * fontScale, 7.5 * fontScale, 14);
+        const deBrandSize = autoFitText(latinBrand, 10 * fontScale, 7 * fontScale, 16);
+
         const ticketDiv = document.createElement('div');
-        // نضع اتجاه الـ LTR داخل البطاقة للحفاظ على الأرقام، مع توجيه النصوص العربية لليمين
         ticketDiv.style.cssText = `
             width: ${tw}mm; height: ${th}mm;
             box-sizing: border-box; overflow: hidden; background: #fff;
             display: flex; flex-direction: column; justify-content: space-between;
-            padding: ${3 * fontScale}mm ${4 * fontScale}mm;
+            padding: ${2.6 * fontScale}mm ${3.2 * fontScale}mm;
+            direction: ltr;
             ${boxBorder}
         `;
 
         ticketDiv.innerHTML = `
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex: 1; overflow: hidden; margin-bottom: ${3 * fontScale}px; flex-direction: row-reverse;">
-                
-                <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
-                    <div style="background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 3px; padding: ${2 * fontScale}px ${4 * fontScale}px; font-size: ${8 * fontScale}px; font-weight: bold; color: #334155; white-space: nowrap;">
-                        Nogoom Markt
+            <!-- الترويسة العلوية: سعر الكيلو يسار وشعار نجوم ماركت يمين -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd5e1; padding-bottom: ${1.5 * fontScale}mm;">
+                <div style="font-size: ${9.5 * fontScale}px; color: #475569; font-weight: 700; direction: ltr; white-space: nowrap;">
+                    ${grundpreisText || ''}
+                </div>
+                <div style="font-size: ${9.5 * fontScale}px; font-weight: 800; color: #1e293b; white-space: nowrap;">
+                    Nogoom Markt | نجوم ماركت
+                </div>
+            </div>
+
+            <!-- الوسط: الأسماء والماركات متقابلة تماماً -->
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: ${1.2 * fontScale}mm; padding: ${1.2 * fontScale}mm 0; overflow: hidden;">
+                <!-- سطر الاسم -->
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 6px; width: 100%;">
+                    <div style="font-size: ${deNameSize}px; font-weight: 800; color: #0f172a; direction: ltr; text-align: left; max-width: 49%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15;">
+                        ${latinName}
                     </div>
-                    ${grundpreisText ? `<div style="font-size: ${9 * fontScale}px; color: #475569; font-weight: bold; direction: ltr; white-space: nowrap;">${grundpreisText}</div>` : ''}
+                    <div style="font-size: ${arNameSize}px; font-weight: 800; color: #0f172a; direction: rtl; text-align: right; max-width: 49%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15;">
+                        ${arabicName}
+                    </div>
                 </div>
-
-                <div style="font-weight: bold; color: #111; text-align: right; max-width: 65%;">
-                    <div style="color: #111; direction: rtl; font-weight: bold; font-size: ${13 * fontScale}px; line-height: 1.1;">${arabicName}</div>
-                    <div style="font-weight: bold; font-size: ${12 * fontScale}px; direction: ltr; text-align: right; line-height: 1.1; margin-top: 2px;">${latinName}</div>
-                    <div style="font-size: ${11 * fontScale}px; color: #333; font-weight: bold; direction: ltr; text-align: right; margin-top: 2px;">${weight}</div>
-                </div>
-
+                <!-- سطر الماركة (يظهر فقط إذا وجدت ماركة) -->
+                ${arabicBrand ? `
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 6px; width: 100%;">
+                    <div style="font-size: ${deBrandSize}px; font-weight: 600; color: #475569; direction: ltr; text-align: left; max-width: 49%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1;">
+                        ${latinBrand}
+                    </div>
+                    <div style="font-size: ${arBrandSize}px; font-weight: 600; color: #475569; direction: rtl; text-align: right; max-width: 49%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1;">
+                        ${arabicBrand}
+                    </div>
+                </div>` : ''}
             </div>
 
-            <div style="position: relative; background-color: ${boxBgColor}; padding: 0; display: flex; justify-content: center; align-items: center; border-radius: 4px; flex: 0 0 calc(48px * ${fontScale}); height: calc(48px * ${fontScale}); overflow: hidden;">
-                ${oldPriceNum ? `<div style="position: absolute; right: ${8 * fontScale}px; font-size: ${16 * fontScale}px; text-decoration: line-through; color: #fca5a5; font-weight: bold;" dir="ltr">${oldPriceNum} €</div>` : ''}
-                <div style="font-size: ${48 * fontScale}px; font-weight: bold; letter-spacing: -1px; line-height: 1; color: #ffffff;" dir="ltr">
-                    ${mainPriceNum ? `${mainPriceNum} <span style="font-size:${28 * fontScale}px; color: #ffffff;">€</span>` : ''}
+            <!-- الأسفل: 1/3 للوزن يساراً و 2/3 للسعر يميناً -->
+            <div style="display: flex; gap: ${2.2 * fontScale}mm; height: ${14.5 * fontScale}mm; align-items: stretch;">
+                <!-- مربع الوزن (1/3) -->
+                <div style="flex: 1; background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2px;">
+                    <div style="font-size: ${15 * fontScale}px; font-weight: 800; color: #0f172a; line-height: 1.05; direction: ltr;">
+                        ${weight || '-'}
+                    </div>
+                    <div style="font-size: ${7.5 * fontScale}px; font-weight: 600; color: #475569; margin-top: 2px;">
+                        الوزن / Gewicht
+                    </div>
                 </div>
-            </div>
 
-            <div style="display: flex; justify-content: center; align-items: center; flex: 0 0 auto; margin-top: ${3 * fontScale}px; height: ${24 * fontScale}px; overflow: hidden;">
-                <canvas id="barcode-${index}" style="max-height: 100%; max-width: 100%;"></canvas>
+                <!-- مربع السعر (2/3) مع توسيط كامل -->
+                <div style="flex: 2; background-color: ${boxBgColor}; border-radius: 5px; display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; padding: 0 4px;">
+                    ${oldPriceNum ? `<div style="position: absolute; top: ${2 * fontScale}px; right: ${6 * fontScale}px; font-size: ${10 * fontScale}px; text-decoration: line-through; color: #fecaca; font-weight: 700;" dir="ltr">${oldPriceNum} €</div>` : ''}
+                    <div style="font-size: ${32 * fontScale}px; font-weight: 900; letter-spacing: -0.5px; line-height: 1; color: #ffffff; display: flex; align-items: baseline; justify-content: center;" dir="ltr">
+                        ${mainPriceNum ? `${mainPriceNum}<span style="font-size:${20 * fontScale}px; margin-left: 3px;">€</span>` : ''}
+                    </div>
+                </div>
             </div>
         `;
 
-        // إرجاع العنصر والرقم لنولد الباركود لاحقاً
-        return { element: ticketDiv, barcode: String(barcode), index: index, scale: fontScale };
+        return ticketDiv;
     }
 
-    // دالة المعالجة وتصدير الـ PDF باستخدام jsPDF بشكل آمن
+    // تصدير الـ PDF باستخدام jsPDF + html2canvas
     generateBtn.addEventListener('click', async () => {
         const checkedBoxes = document.querySelectorAll('.product-cb:checked');
         const selectedData = Array.from(checkedBoxes).map(cb => parsedExcelData[cb.value]);
@@ -517,16 +757,15 @@
         const printMode = printModeSelect.value;
         const tw_cm = parseFloat(widthInput.value) || 7.5;
         const th_cm = parseFloat(heightInput.value) || 4;
-        const tw = tw_cm * 10; 
-        const th = th_cm * 10; 
+        const tw = tw_cm * 10;
+        const th = th_cm * 10;
         const fontScale = Math.min(tw_cm / 7, th_cm / 4.5);
-        
+
         const printArea = document.getElementById('printArea');
         printArea.innerHTML = '';
 
         const { jsPDF } = window.jspdf;
-        let pdfFormat, pdfOrientation, ticketsPerPage;
-        let doc;
+        let pdfFormat, pdfOrientation, ticketsPerPage, doc;
 
         if (printMode === 'a4') {
             pdfFormat = 'a4';
@@ -536,8 +775,7 @@
             ticketsPerPage = cols * rows;
             doc = new jsPDF({ orientation: pdfOrientation, unit: 'mm', format: pdfFormat });
         } else if (printMode === 'zebra_roll') {
-            // رول زيبرا: 6 سم عرض، 15 سم طول
-            pdfFormat = [60, 150]; 
+            pdfFormat = [60, 150];
             pdfOrientation = 'portrait';
             ticketsPerPage = 2;
             doc = new jsPDF({ orientation: pdfOrientation, unit: 'mm', format: pdfFormat });
@@ -548,20 +786,17 @@
             doc = new jsPDF({ orientation: pdfOrientation, unit: 'mm', format: pdfFormat });
         }
 
-        let barcodeTasks = [];
         let pages = [];
         let currentPageDiv;
 
-        // تجهيز الـ HTML المخفي لكل الصفحات
         selectedData.forEach((row, index) => {
             if (index % ticketsPerPage === 0) {
                 currentPageDiv = document.createElement('div');
                 currentPageDiv.className = 'render-page';
                 currentPageDiv.style.background = '#fff';
                 currentPageDiv.style.position = 'relative';
-                
+
                 if (printMode === 'a4') {
-                    const cols = Math.floor(200 / tw) || 1;
                     currentPageDiv.style.width = '210mm';
                     currentPageDiv.style.height = '297mm';
                     currentPageDiv.style.padding = '5mm';
@@ -571,8 +806,7 @@
                 } else if (printMode === 'zebra_roll') {
                     currentPageDiv.style.width = '60mm';
                     currentPageDiv.style.height = '150mm';
-                    
-                    // خط وهمي للقص في المنتصف
+
                     let cutLine = document.createElement('div');
                     cutLine.style.position = 'absolute';
                     cutLine.style.top = '75mm';
@@ -581,73 +815,46 @@
                     cutLine.style.height = '1px';
                     cutLine.style.borderTop = '1px dashed #000';
                     currentPageDiv.appendChild(cutLine);
-
                 } else {
                     currentPageDiv.style.width = `${tw}mm`;
                     currentPageDiv.style.height = `${th}mm`;
                     currentPageDiv.style.display = 'flex';
                 }
-                
+
                 printArea.appendChild(currentPageDiv);
                 pages.push(currentPageDiv);
             }
 
-            let ticketData;
             if (printMode === 'a4') {
-                ticketData = createTicketHTML(row, tw, th, fontScale, index, 'border: 1px solid #ccc;');
-                currentPageDiv.appendChild(ticketData.element);
+                const ticketEl = createTicketHTML(row, tw, th, fontScale, 'border: 1px solid #cbd5e1;');
+                currentPageDiv.appendChild(ticketEl);
             } else if (printMode === 'zebra_roll') {
-                ticketData = createTicketHTML(row, tw, th, fontScale, index, '');
-                
-                // حاوية لتدوير البطاقة ووضعها داخل الـ 6×15
+                const ticketEl = createTicketHTML(row, tw, th, fontScale, '');
+
                 let wrapper = document.createElement('div');
                 wrapper.style.position = 'absolute';
                 wrapper.style.width = `${tw}mm`;
                 wrapper.style.height = `${th}mm`;
-                wrapper.style.left = '-7.5mm'; // المركز 30 - النصف 37.5 = -7.5
+                wrapper.style.left = '-7.5mm';
                 wrapper.style.transform = 'rotate(90deg)';
                 wrapper.style.transformOrigin = 'center';
-                
-                if (index % 2 === 0) {
-                    wrapper.style.top = '17.5mm'; // القسم العلوي
-                } else {
-                    wrapper.style.top = '92.5mm'; // القسم السفلي
-                }
-                
-                wrapper.appendChild(ticketData.element);
+                wrapper.style.top = (index % 2 === 0) ? '17.5mm' : '92.5mm';
+
+                wrapper.appendChild(ticketEl);
                 currentPageDiv.appendChild(wrapper);
             } else {
-                ticketData = createTicketHTML(row, tw, th, fontScale, index, '');
-                currentPageDiv.appendChild(ticketData.element);
-            }
-
-            barcodeTasks.push(ticketData);
-        });
-
-        // رسم الباركودات
-        barcodeTasks.forEach(task => {
-            if (task.barcode) {
-                try {
-                    JsBarcode(task.element.querySelector(`#barcode-${task.index}`), task.barcode, {
-                        format: "CODE128",
-                        displayValue: true,
-                        fontSize: 10 * task.scale,
-                        height: 20 * task.scale,
-                        margin: 0
-                    });
-                } catch (err) {}
+                const ticketEl = createTicketHTML(row, tw, th, fontScale, '');
+                currentPageDiv.appendChild(ticketEl);
             }
         });
 
-        // تحويل كل صفحة إلى صورة ووضعها في الـ PDF (يمنع انهيار الجوال)
         setTimeout(async () => {
             for (let i = 0; i < pages.length; i++) {
                 if (i > 0) doc.addPage();
-                
-                // استخدام html2canvas بدقة 3 (دقة ممتازة للطباعة وخفيفة على الذاكرة)
+
                 const canvas = await html2canvas(pages[i], { scale: 3, useCORS: true, logging: false });
                 const imgData = canvas.toDataURL('image/jpeg', 0.98);
-                
+
                 if (printMode === 'a4') {
                     doc.addImage(imgData, 'JPEG', 0, 0, 210, 297);
                 } else if (printMode === 'zebra_roll') {
@@ -658,11 +865,11 @@
             }
 
             doc.save(`Nogoom_Labels_${new Date().getTime()}.pdf`);
-            
+
             generateBtn.innerText = 'إنشاء وتنزيل ملف PDF 📥';
             generateBtn.disabled = false;
-            printArea.innerHTML = ''; 
-        }, 500);
+            printArea.innerHTML = '';
+        }, 400);
     });
 </script>
 
