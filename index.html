@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>مولد ملصقات نجوم ماركت - PDF المباشر الآمن</title>
+    <title>مولد ملصقات نجوم ماركت - PDF المباشر الآمن (50×30 مم)</title>
     <!-- مكتبة قراءة الإكسل و CSV -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <!-- مكتبات توليد الـ PDF الاحترافية -->
@@ -200,11 +200,11 @@
 <body>
 
 <div class="container">
-    <h1>مولد ملصقات نجوم ماركت (تصدير PDF المستقر)</h1>
+    <h1>مولد ملصقات نجوم ماركت (50×30 مم)</h1>
 
     <div class="info-box">
-        <strong>مميزات النسخة الجديدة:</strong><br>
-        يتجاهل صفوف المجموع والعناوين تلقائياً (مثل <code>Gesamt</code> و<code>مواد جديده</code>)، ويترجم الاسم والماركة تلقائياً إلى الألماني/اللاتيني، مع تصميم جديد بدون باركود وتوزيع <strong>2/3 للسعر</strong> و<strong>1/3 للوزن</strong> وتوسيط كامل للسعر.
+        <strong>جاهز لطابعة الملصقات الحرارية (50×30 مم):</strong><br>
+        المقاس الافتراضي مضبوط الآن على <strong>5 × 3 سم</strong> (ملصق واحد لكل صفحة PDF مطابقة تماماً لمقاس الطابعة). يتجاهل صفوف المجموع والعناوين تلقائياً (مثل <code>Gesamt</code> و<code>مواد جديده</code>)، ويترجم الاسم والماركة تلقائياً مع توزيع <strong>2/3 للسعر</strong> و<strong>1/3 للوزن</strong> وتوسيط كامل للسعر.
     </div>
 
     <div class="form-group">
@@ -216,8 +216,8 @@
         <div class="form-group">
             <label>نوع التصدير (PDF):</label>
             <select id="printModeSelect" style="border-color: var(--accent); font-weight: bold; color: var(--accent);">
-                <option value="zebra_roll" selected>رول زيبرا المزدوج (ملف مقاسه 6 سم عرض × 15 سم طول)</option>
-                <option value="zebra">طابعة زيبرا مفردة (ملصق واحد لكل صفحة)</option>
+                <option value="zebra" selected>طابعة ملصقات مفردة (50×30 مم - ملصق واحد لكل صفحة)</option>
+                <option value="zebra_roll">رول زيبرا المزدوج (ملف مقاسه 6 سم عرض × 15 سم طول)</option>
                 <option value="a4">ورق A4 عادي (شبكة ملصقات للقص)</option>
             </select>
         </div>
@@ -227,18 +227,19 @@
         <div class="form-group">
             <label>مقاس البطاقة الواحدة:</label>
             <select id="cardSizeSelect">
-                <option value="7.5,4" selected>بطاقة زيبرا (7.5 × 4 سم)</option>
+                <option value="5,3" selected>ملصق حراري (5 × 3 سم / 50×30 مم)</option>
+                <option value="7.5,4">بطاقة زيبرا (7.5 × 4 سم)</option>
                 <option value="7,4.5">الأساسي (7 × 4.5 سم)</option>
                 <option value="custom">مقاس مخصص</option>
             </select>
         </div>
         <div class="form-group">
             <label>عرض البطاقة (سم):</label>
-            <input type="number" id="widthInput" value="7.5" step="0.1" min="2">
+            <input type="number" id="widthInput" value="5" step="0.1" min="2">
         </div>
         <div class="form-group">
             <label>ارتفاع البطاقة (سم):</label>
-            <input type="number" id="heightInput" value="4" step="0.1" min="2">
+            <input type="number" id="heightInput" value="3" step="0.1" min="2">
         </div>
     </div>
 
@@ -277,14 +278,18 @@
     const countLabel = document.getElementById('countLabel');
 
     printModeSelect.addEventListener('change', (e) => {
-        if (e.target.value === 'zebra_roll') {
+        if (e.target.value === 'zebra') {
+            cardSizeSelect.value = "5,3";
+            widthInput.value = 5;
+            heightInput.value = 3;
+        } else if (e.target.value === 'zebra_roll') {
             cardSizeSelect.value = "7.5,4";
             widthInput.value = 7.5;
             heightInput.value = 4;
         } else {
-            cardSizeSelect.value = "7,4.5";
-            widthInput.value = 7;
-            heightInput.value = 4.5;
+            cardSizeSelect.value = "5,3";
+            widthInput.value = 5;
+            heightInput.value = 3;
         }
     });
 
@@ -304,7 +309,6 @@
         'شهية': 'Al-Shahia',
         'الدانة': 'Al-Dana',
         'الدانة ': 'Al-Dana',
-        'الدانة': 'Al-Dana',
         'دانه': 'Dana',
         'دانة': 'Dana',
         'محمود': 'Mahmoud',
@@ -428,7 +432,6 @@
         if (!clean) return '';
         if (!/[\u0600-\u06FF]/.test(clean)) return clean;
 
-        // مطابقة العبارات الشائعة أولاً
         for (const item of phraseDictionary) {
             if (clean.includes(item.ar)) {
                 let remainder = normalizeText(clean.replace(item.ar, ''));
@@ -437,7 +440,6 @@
             }
         }
 
-        // ترجمة كلمة بكلمة مع دعم الماركات المدمجة داخل اسم المنتج
         const words = clean.split(' ');
         const translated = words.map(w => {
             const wLow = w.toLowerCase();
@@ -455,7 +457,6 @@
         const name = normalizeText(row['Produkt'] || row['الاسم (عربي)'] || row['الاسم'] || row['name'] || '');
         const priceRaw = normalizeText(row['Preis'] || row['السعر الأساسي'] || row['السعر'] || row['price'] || '');
 
-        // تجاهل صفوف المجموع أو العناوين الجانبية
         const ignoredKeywords = ['gesamt', 'summe', 'total', 'مواد جديده', 'مواد جديدة', 'المجموع'];
         if (ignoredKeywords.some(k => rawId.toLowerCase().includes(k) || name.toLowerCase().includes(k))) {
             return false;
@@ -491,7 +492,6 @@
                 const worksheet = workbook.Sheets[firstSheetName];
                 const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: "", raw: false });
 
-                // تصفية الصفوف الصالحة فقط
                 parsedExcelData = rawRows.filter(isValidProductRow);
 
                 if (parsedExcelData.length === 0) {
@@ -647,7 +647,7 @@
         return Math.max(minFontPx, Math.round(maxFontPx * Math.pow(ratio, 0.72) * 10) / 10);
     }
 
-    // بناء البطاقة بالتصميم الجديد (بدون باركود، 2/3 سعر، 1/3 وزن، أسماء متقابلة)
+    // بناء البطاقة بالتصميم الجديد (متناسقة تلقائياً مع 50×30 مم أو أي مقاس آخر)
     function createTicketHTML(row, tw, th, fontScale, boxBorder) {
         const arabicName = normalizeText(row['Produkt'] || row['الاسم (عربي)'] || row['الاسم'] || row['name'] || '');
         const arabicBrand = normalizeText(row['Kategorie'] || row['الماركة'] || row['الشركة'] || '');
@@ -667,36 +667,36 @@
         const grundpreisText = calculateGrundpreis(mainPriceNum, weight);
 
         // حساب أحجام الخطوط التلقائية للأسماء والماركات
-        const arNameSize = autoFitText(arabicName, 14 * fontScale, 8.5 * fontScale, 15);
-        const deNameSize = autoFitText(latinName, 12.5 * fontScale, 8 * fontScale, 16);
-        const arBrandSize = autoFitText(arabicBrand, 11 * fontScale, 7.5 * fontScale, 14);
-        const deBrandSize = autoFitText(latinBrand, 10 * fontScale, 7 * fontScale, 16);
+        const arNameSize = autoFitText(arabicName, 14 * fontScale, 7.5 * fontScale, 15);
+        const deNameSize = autoFitText(latinName, 12.5 * fontScale, 7 * fontScale, 16);
+        const arBrandSize = autoFitText(arabicBrand, 11 * fontScale, 6.5 * fontScale, 14);
+        const deBrandSize = autoFitText(latinBrand, 10 * fontScale, 6.2 * fontScale, 16);
 
         const ticketDiv = document.createElement('div');
         ticketDiv.style.cssText = `
             width: ${tw}mm; height: ${th}mm;
             box-sizing: border-box; overflow: hidden; background: #fff;
             display: flex; flex-direction: column; justify-content: space-between;
-            padding: ${2.6 * fontScale}mm ${3.2 * fontScale}mm;
+            padding: ${2.2 * fontScale}mm ${2.8 * fontScale}mm;
             direction: ltr;
             ${boxBorder}
         `;
 
         ticketDiv.innerHTML = `
             <!-- الترويسة العلوية: سعر الكيلو يسار وشعار نجوم ماركت يمين -->
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd5e1; padding-bottom: ${1.5 * fontScale}mm;">
-                <div style="font-size: ${9.5 * fontScale}px; color: #475569; font-weight: 700; direction: ltr; white-space: nowrap;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd5e1; padding-bottom: ${1.2 * fontScale}mm;">
+                <div style="font-size: ${9 * fontScale}px; color: #475569; font-weight: 700; direction: ltr; white-space: nowrap;">
                     ${grundpreisText || ''}
                 </div>
-                <div style="font-size: ${9.5 * fontScale}px; font-weight: 800; color: #1e293b; white-space: nowrap;">
+                <div style="font-size: ${9 * fontScale}px; font-weight: 800; color: #1e293b; white-space: nowrap;">
                     Nogoom Markt | نجوم ماركت
                 </div>
             </div>
 
             <!-- الوسط: الأسماء والماركات متقابلة تماماً -->
-            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: ${1.2 * fontScale}mm; padding: ${1.2 * fontScale}mm 0; overflow: hidden;">
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: ${1 * fontScale}mm; padding: ${1 * fontScale}mm 0; overflow: hidden;">
                 <!-- سطر الاسم -->
-                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 6px; width: 100%;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 4px; width: 100%;">
                     <div style="font-size: ${deNameSize}px; font-weight: 800; color: #0f172a; direction: ltr; text-align: left; max-width: 49%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15;">
                         ${latinName}
                     </div>
@@ -706,7 +706,7 @@
                 </div>
                 <!-- سطر الماركة (يظهر فقط إذا وجدت ماركة) -->
                 ${arabicBrand ? `
-                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 6px; width: 100%;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 4px; width: 100%;">
                     <div style="font-size: ${deBrandSize}px; font-weight: 600; color: #475569; direction: ltr; text-align: left; max-width: 49%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1;">
                         ${latinBrand}
                     </div>
@@ -717,22 +717,22 @@
             </div>
 
             <!-- الأسفل: 1/3 للوزن يساراً و 2/3 للسعر يميناً -->
-            <div style="display: flex; gap: ${2.2 * fontScale}mm; height: ${14.5 * fontScale}mm; align-items: stretch;">
+            <div style="display: flex; gap: ${2 * fontScale}mm; height: ${14 * fontScale}mm; align-items: stretch;">
                 <!-- مربع الوزن (1/3) -->
-                <div style="flex: 1; background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2px;">
-                    <div style="font-size: ${15 * fontScale}px; font-weight: 800; color: #0f172a; line-height: 1.05; direction: ltr;">
+                <div style="flex: 1; background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 1px;">
+                    <div style="font-size: ${14 * fontScale}px; font-weight: 800; color: #0f172a; line-height: 1.05; direction: ltr;">
                         ${weight || '-'}
                     </div>
-                    <div style="font-size: ${7.5 * fontScale}px; font-weight: 600; color: #475569; margin-top: 2px;">
+                    <div style="font-size: ${7 * fontScale}px; font-weight: 600; color: #475569; margin-top: 1px;">
                         الوزن / Gewicht
                     </div>
                 </div>
 
                 <!-- مربع السعر (2/3) مع توسيط كامل -->
-                <div style="flex: 2; background-color: ${boxBgColor}; border-radius: 5px; display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; padding: 0 4px;">
-                    ${oldPriceNum ? `<div style="position: absolute; top: ${2 * fontScale}px; right: ${6 * fontScale}px; font-size: ${10 * fontScale}px; text-decoration: line-through; color: #fecaca; font-weight: 700;" dir="ltr">${oldPriceNum} €</div>` : ''}
-                    <div style="font-size: ${32 * fontScale}px; font-weight: 900; letter-spacing: -0.5px; line-height: 1; color: #ffffff; display: flex; align-items: baseline; justify-content: center;" dir="ltr">
-                        ${mainPriceNum ? `${mainPriceNum}<span style="font-size:${20 * fontScale}px; margin-left: 3px;">€</span>` : ''}
+                <div style="flex: 2; background-color: ${boxBgColor}; border-radius: 4px; display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; padding: 0 3px;">
+                    ${oldPriceNum ? `<div style="position: absolute; top: ${2 * fontScale}px; right: ${5 * fontScale}px; font-size: ${9.5 * fontScale}px; text-decoration: line-through; color: #fecaca; font-weight: 700;" dir="ltr">${oldPriceNum} €</div>` : ''}
+                    <div style="font-size: ${31 * fontScale}px; font-weight: 900; letter-spacing: -0.5px; line-height: 1; color: #ffffff; display: flex; align-items: baseline; justify-content: center;" dir="ltr">
+                        ${mainPriceNum ? `${mainPriceNum}<span style="font-size:${19 * fontScale}px; margin-left: 2px;">€</span>` : ''}
                     </div>
                 </div>
             </div>
@@ -755,10 +755,11 @@
         generateBtn.disabled = true;
 
         const printMode = printModeSelect.value;
-        const tw_cm = parseFloat(widthInput.value) || 7.5;
-        const th_cm = parseFloat(heightInput.value) || 4;
-        const tw = tw_cm * 10;
-        const th = th_cm * 10;
+        const tw_cm = parseFloat(widthInput.value) || 5;
+        const th_cm = parseFloat(heightInput.value) || 3;
+        const tw = tw_cm * 10; // مم
+        const th = th_cm * 10; // مم
+        // مقياس الخط محسوب بدقة ليلائم 50×30 مم أو أي مقاس آخر
         const fontScale = Math.min(tw_cm / 7, th_cm / 4.5);
 
         const printArea = document.getElementById('printArea');
@@ -780,6 +781,7 @@
             ticketsPerPage = 2;
             doc = new jsPDF({ orientation: pdfOrientation, unit: 'mm', format: pdfFormat });
         } else {
+            // ملصق مفرد مطابق تماماً لمقاس الطابعة (افتراضياً 50×30 مم)
             pdfFormat = [tw, th];
             pdfOrientation = tw > th ? 'landscape' : 'portrait';
             ticketsPerPage = 1;
@@ -835,10 +837,10 @@
                 wrapper.style.position = 'absolute';
                 wrapper.style.width = `${tw}mm`;
                 wrapper.style.height = `${th}mm`;
-                wrapper.style.left = '-7.5mm';
+                wrapper.style.left = `${(60 - tw) / 2}mm`;
                 wrapper.style.transform = 'rotate(90deg)';
                 wrapper.style.transformOrigin = 'center';
-                wrapper.style.top = (index % 2 === 0) ? '17.5mm' : '92.5mm';
+                wrapper.style.top = (index % 2 === 0) ? `${(75 - th) / 2}mm` : `${75 + (75 - th) / 2}mm`;
 
                 wrapper.appendChild(ticketEl);
                 currentPageDiv.appendChild(wrapper);
@@ -852,7 +854,7 @@
             for (let i = 0; i < pages.length; i++) {
                 if (i > 0) doc.addPage();
 
-                const canvas = await html2canvas(pages[i], { scale: 3, useCORS: true, logging: false });
+                const canvas = await html2canvas(pages[i], { scale: 4, useCORS: true, logging: false });
                 const imgData = canvas.toDataURL('image/jpeg', 0.98);
 
                 if (printMode === 'a4') {
@@ -864,7 +866,7 @@
                 }
             }
 
-            doc.save(`Nogoom_Labels_${new Date().getTime()}.pdf`);
+            doc.save(`Nogoom_Labels_${tw}x${th}mm_${new Date().getTime()}.pdf`);
 
             generateBtn.innerText = 'إنشاء وتنزيل ملف PDF 📥';
             generateBtn.disabled = false;
