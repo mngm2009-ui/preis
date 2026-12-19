@@ -188,6 +188,18 @@
             margin-top: 2px;
         }
 
+        #translationStatus {
+            display: none;
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: #fef9c3;
+            color: #854d0e;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+        }
+
         /* منطقة الرسم المخفية لتوليد PDF بدون انقلاب الإحداثيات */
         #printArea {
             position: absolute;
@@ -203,13 +215,14 @@
     <h1>مولد ملصقات نجوم ماركت (50×30 مم)</h1>
 
     <div class="info-box">
-        <strong>جاهز لطابعة الملصقات الحرارية (50×30 مم):</strong><br>
-        يعتمد الكود الآن على <strong>قاموس معاني ألماني موسّع</strong> لترجمة أسماء المواد الغذائية والسلع، ولا يستخدم المقابل الصوتي إلا إذا لم تكن الكلمة موجودة في القاموس. المقاس الافتراضي مضبوط على <strong>5 × 3 سم</strong> (ملصق واحد لكل صفحة PDF)، مع توزيع <strong>2/3 للسعر</strong> و<strong>1/3 للوزن</strong> وإصلاح قص الحروف السفلية.
+        <strong>ترجمة ألمانية حقيقية بالمعنى + قاموس سوبرماركت موسّع:</strong><br>
+        يعتمد الكود على <strong>قاموس معاني ألماني شامل</strong> لمواد السوبرماركت والماركات، وإذا وُجدت أي مادة جديدة غير مسجّلة في القاموس يترجمها <strong>فوراً عبر الإنترنت (API)</strong> بالمعنى الألماني الصحيح بدل الترجمة الصوتية. المقاس الافتراضي <strong>50×30 مم</strong>، مع توزيع <strong>2/3 للسعر</strong> و<strong>1/3 للوزن</strong> وإصلاح قص الحروف السفلية.
     </div>
 
     <div class="form-group">
         <label for="excelFile">اختر ملف CSV أو Excel:</label>
         <input type="file" id="excelFile" accept=".xlsx, .xls, .csv">
+        <div id="translationStatus">⏳ جاري ترجمة المواد الجديدة بالمعنى الألماني الصحيح...</div>
     </div>
 
     <div class="dimensions-grid" style="grid-template-columns: 1fr; margin-bottom: 10px;">
@@ -264,6 +277,7 @@
 
 <script>
     let parsedExcelData = [];
+    const apiTranslationCache = {};
 
     const cardSizeSelect = document.getElementById('cardSizeSelect');
     const widthInput = document.getElementById('widthInput');
@@ -276,6 +290,7 @@
     const selectionContainer = document.getElementById('selectionContainer');
     const productList = document.getElementById('productList');
     const countLabel = document.getElementById('countLabel');
+    const translationStatus = document.getElementById('translationStatus');
 
     printModeSelect.addEventListener('change', (e) => {
         if (e.target.value === 'zebra') {
@@ -301,7 +316,6 @@
         }
     });
 
-    // توحيد النص العربي للمطابقة الدقيقة مع القواميس (إزالة التطويل، توحيد الهمزات والتاء المربوطة والألف المقصورة)
     function normalizeText(str) {
         return String(str || '').replace(/\s+/g, ' ').trim();
     }
@@ -309,13 +323,13 @@
     function normalizeForLookup(str) {
         return normalizeText(str)
             .toLowerCase()
-            .replace(/[\u064B-\u065F\u0670\u0640]/g, '') // إزالة التشكيل والتطويل
+            .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
             .replace(/[أإآ]/g, 'ا')
             .replace(/ة/g, 'ه')
             .replace(/ى/g, 'ي');
     }
 
-    // قاموس ترجمة الماركات
+    // 1. قاموس الماركات التجارية (تبقى بأسمائها اللاتينية المعتمدة)
     const rawBrandDictionary = {
         'الشهيه': 'Al-Shahia',
         'شهيه': 'Al-Shahia',
@@ -343,7 +357,19 @@
         'المراعي': 'Almarai',
         'بوك': 'Puck',
         'نيدو': 'Nido',
+        'ساديا': 'Sadia',
         'تات': 'TAT',
+        'اولكر': 'Ülker',
+        'إيتي': 'Eti',
+        'ايتي': 'Eti',
+        'توركو': 'Torku',
+        'سوتاش': 'Sütaş',
+        'بينار': 'Pınar',
+        'الربيع': 'Al-Rabie',
+        'المهباج': 'Al-Mehbaj',
+        'حلواني': 'Halwani',
+        'ماجي': 'Maggi',
+        'كنور': 'Knorr',
         'tat': 'TAT',
         'miau': 'MIAU',
         'nc': 'NC'
@@ -354,7 +380,7 @@
         brandDictionary[normalizeForLookup(k)] = rawBrandDictionary[k];
     });
 
-    // قاموس العبارات والمركبات الغذائية (مرتب من الأطول للأقصر لضمان أفضل معنى)
+    // 2. قاموس العبارات الغذائية الكاملة (أدق معنى ألماني للملصقات)
     const rawPhraseDictionary = [
         // أرز وبرغل وحبوب
         { ar: 'رز حبه قصيره', de: 'Rundkornreis' },
@@ -446,17 +472,15 @@
         .map(p => ({ ar: normalizeForLookup(p.ar), de: p.de }))
         .sort((a, b) => b.ar.length - a.ar.length);
 
-    // قاموس المفردات الألمانية الشامل
+    // 3. قاموس المفردات الألمانية الشامل
     const rawWordDictionary = {
-        // حبوب وبقوليات
         'رز': 'Reis', 'ارز': 'Reis', 'برغل': 'Bulgur', 'حنطه': 'Weizen', 'قمح': 'Weizen',
         'فاصوليه': 'Bohnen', 'فاصوليا': 'Bohnen', 'لوبيا': 'Bohnen', 'حمص': 'Kichererbsen',
         'عدس': 'Linsen', 'فريكه': 'Freekeh', 'ذره': 'Mais', 'فول': 'Saubohnen',
         'كسكس': 'Couscous', 'لازانيا': 'Lasagne', 'معكرونه': 'Pasta', 'مكرونه': 'Pasta',
         'شعيريه': 'Fadennudeln', 'سباغيتي': 'Spaghetti', 'بازيلاء': 'Erbsen', 'بازلاء': 'Erbsen',
         'سميد': 'Grieß', 'طحين': 'Mehl', 'دقيق': 'Mehl', 'نشا': 'Stärke', 'شوفان': 'Hafer',
-        'فشار': 'Popcorn', 'ترمس': 'Lupinen', 'ماش': 'Mungbohnen', 'برغل': 'Bulgur',
-        // صفات وألوان وأنواع
+        'فشار': 'Popcorn', 'ترمس': 'Lupinen', 'ماش': 'Mungbohnen',
         'ناعم': 'fein', 'وسط': 'mittel', 'خشن': 'grob', 'بني': 'braun', 'اسمر': 'braun',
         'اخضر': 'grün', 'اصفر': 'gelb', 'احمر': 'rot', 'ابيض': 'weiß', 'اسود': 'schwarz',
         'حب': 'ganz', 'مجروش': 'geschält', 'مقشر': 'geschält', 'مطحون': 'gemahlen',
@@ -467,29 +491,29 @@
         'ايراني': 'Iranisch', 'تركي': 'Türkisch', 'سوري': 'Syrisch', 'مصري': 'Ägyptisch',
         'عربي': 'Arabisch', 'طبيعي': 'Natur', 'طازج': 'frisch', 'عضوي': 'Bio',
         'مخلل': 'eingelegt', 'مدخن': 'geräuchert', 'مجفف': 'getrocknet',
-        // بهارات ومطيبات
         'كمون': 'Kreuzkümmel', 'كركم': 'Kurkuma', 'كزبره': 'Koriander', 'سماق': 'Sumach',
         'زعتر': 'Zaatar', 'قرفه': 'Zimt', 'قرنفل': 'Nelken', 'هيل': 'Kardamom',
         'زنجبيل': 'Ingwer', 'فلفل': 'Pfeffer', 'بابريكا': 'Paprika', 'ملح': 'Salz',
         'سكر': 'Zucker', 'بهار': 'Gewürz', 'بهارات': 'Gewürze', 'كاري': 'Curry',
-        'سمسم': 'Sesam', 'يانسون': 'Anis', 'شمر': 'Fenchel', 'حلبة': 'Bockshornklee',
-        'حلبه': 'Bockshornklee', 'محلب': 'Mahleb', 'مستكه': 'Mastix', 'نعناع': 'Minze',
-        // زيوت وألبان ومعلبات
+        'سمسم': 'Sesam', 'يانسون': 'Anis', 'شمر': 'Fenchel', 'حلبه': 'Bockshornklee',
+        'محلب': 'Mahleb', 'مستكه': 'Mastix', 'نعناع': 'Minze',
         'زيت': 'Öl', 'زيتون': 'Oliven', 'سمن': 'Ghee', 'سمنه': 'Ghee', 'زبده': 'Butter',
         'دبس': 'Sirup', 'خل': 'Essig', 'صلصه': 'Soße', 'طحينه': 'Tahini', 'حلاوه': 'Halva',
-        'مربى': 'Marmelade', 'عسل': 'Honig', 'حليب': 'Milch', 'لبن': 'Joghurt',
+        'مربي': 'Marmelade', 'عسل': 'Honig', 'حليب': 'Milch', 'لبن': 'Joghurt',
         'لبنه': 'Labneh', 'جبن': 'Käse', 'جبنه': 'Käse', 'قشطه': 'Sahne', 'بيض': 'Eier',
         'تونه': 'Thunfisch', 'سردين': 'Sardinen', 'مكدوس': 'Makdous', 'فليفله': 'Paprika',
         'بندوره': 'Tomaten', 'طماطم': 'Tomaten', 'خيار': 'Gurken', 'رمان': 'Granatapfel',
-        // مكسرات ومشروبات وحلويات
         'لوز': 'Mandeln', 'جوز': 'Walnüsse', 'فستق': 'Pistazien', 'كاجو': 'Cashews',
         'بندق': 'Haselnüsse', 'زبيب': 'Rosinen', 'تمر': 'Datteln', 'تين': 'Feigen',
         'مشمش': 'Aprikosen', 'بذر': 'Kerne', 'مكسرات': 'Nüsse',
         'شاي': 'Tee', 'قهوه': 'Kaffee', 'نسكافيه': 'Kaffee', 'مته': 'Mate',
         'عصير': 'Saft', 'شراب': 'Getränk', 'ماء': 'Wasser', 'بسكويت': 'Kekse',
-        'شوكولاته': 'Schokolade', 'راحة': 'Lokum', 'ملبن': 'Lokum', 'كيك': 'Kuchen',
+        'شوكولاته': 'Schokolade', 'راحه': 'Lokum', 'ملبن': 'Lokum', 'كيك': 'Kuchen',
         'كعك': 'Knabbergebäck', 'خبز': 'Brot', 'صابون': 'Seife', 'فحم': 'Kohle',
-        'ليمون': 'Zitrone', 'برتقال': 'Orange', 'تفاح': 'Apfel', 'موز': 'Banane'
+        'ليمون': 'Zitrone', 'برتقال': 'Orange', 'تفاح': 'Apfel', 'موز': 'Banane',
+        'لحم': 'Fleisch', 'دجاج': 'Hähnchen', 'خروف': 'Lamm', 'عجل': 'Kalb',
+        'سمك': 'Fisch', 'ثوم': 'Knoblauch', 'بصل': 'Zwiebeln', 'بطاطا': 'Kartoffeln',
+        'باذنجان': 'Aubergine', 'كوسا': 'Zucchini', 'بقدونس': 'Petersilie', 'كزبره': 'Koriander'
     };
 
     const wordDictionary = {};
@@ -497,7 +521,7 @@
         wordDictionary[normalizeForLookup(k)] = rawWordDictionary[k];
     });
 
-    // التحويل الصوتي (يُستخدم فقط كحل أخير إذا لم يوجد معنى في القاموس)
+    // التحويل الصوتي (فقط لأسماء الماركات غير المعروفة)
     const charTranslit = {
         'ا':'a','أ':'a','إ':'i','آ':'a','ب':'b','ت':'t','ث':'th','ج':'j','ح':'h','خ':'kh',
         'د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z',
@@ -525,62 +549,109 @@
         const key = normalizeForLookup(clean);
         if (brandDictionary[key]) return brandDictionary[key];
 
-        // البحث عن اسم ماركة مركب جزئياً قبل اللجوء للصوتي
-        for (const bk of Object.keys(brandDictionary)) {
-            if (bk.length > 2 && key === bk) return brandDictionary[bk];
-        }
-
         return transliterateArabic(clean);
     }
 
-    function translateWordWithFallback(word) {
-        const clean = normalizeText(word);
-        if (!clean) return '';
-        if (!/[\u0600-\u06FF]/.test(clean)) return clean;
+    // ترجمة فورية بالمعنى الحقيقي عبر MyMemory API إذا لم تكن الكلمة في القاموس المحلي
+    async function fetchRealTranslation(textAr) {
+        const key = normalizeForLookup(textAr);
+        if (apiTranslationCache[key]) return apiTranslationCache[key];
 
-        const key = normalizeForLookup(clean);
-
-        // 1. البحث في قاموس المعاني الألماني أولاً
-        if (wordDictionary[key]) return wordDictionary[key];
-
-        // 2. البحث بعد إزالة (ال) التعريف إن وجدت
-        if (key.startsWith('ال') && key.length > 3) {
-            const withoutAl = key.slice(2);
-            if (wordDictionary[withoutAl]) return wordDictionary[withoutAl];
-            if (brandDictionary[key]) return brandDictionary[key];
-            if (brandDictionary[withoutAl]) return brandDictionary[withoutAl];
+        try {
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(textAr)}&langpair=ar|de`;
+            const res = await fetch(url);
+            if (!res.ok) return null;
+            const data = await res.json();
+            if (data && data.responseData && data.responseData.translatedText) {
+                const translated = normalizeText(data.responseData.translatedText);
+                // تجاهل الرد إذا رجع النص كما هو بالعربي
+                if (translated && !/[\u0600-\u06FF]/.test(translated)) {
+                    apiTranslationCache[key] = translated;
+                    return translated;
+                }
+            }
+        } catch (e) {
+            return null;
         }
-
-        // 3. البحث في قاموس الماركات المدمجة داخل اسم المنتج
-        if (brandDictionary[key]) return brandDictionary[key];
-
-        // 4. الحل الأخير فقط إذا لم يُوجد المعنى في القواميس: مقابل صوتي
-        return transliterateArabic(clean);
+        return null;
     }
 
-    function translateProduct(nameAr) {
+    // ترجمة سريعة من القاموس المحلي، وإذا وُجدت كلمة عربية غير معروفة يرجع null ليُستدعى الـ API
+    function translateFromLocalDictOnly(nameAr) {
         const clean = normalizeText(nameAr);
-        if (!clean) return '';
-        if (!/[\u0600-\u06FF]/.test(clean)) return clean;
+        if (!clean) return { text: '', complete: true };
+        if (!/[\u0600-\u06FF]/.test(clean)) return { text: clean, complete: true };
 
         let working = normalizeForLookup(clean);
 
-        // 1. مطابقة العبارات الكاملة من قاموس المعاني أولاً
         for (const item of phraseDictionary) {
             if (working.includes(item.ar)) {
                 const parts = working.split(item.ar);
                 const before = normalizeText(parts[0]);
                 const after = normalizeText(parts.slice(1).join(' '));
 
-                const beforeTrans = before ? before.split(' ').map(translateWordWithFallback).join(' ') : '';
-                const afterTrans = after ? after.split(' ').map(translateWordWithFallback).join(' ') : '';
+                let allMatched = true;
+                const mapPart = (p) => {
+                    if (!p) return '';
+                    return p.split(/\s+/).map(w => {
+                        if (!/[\u0600-\u06FF]/.test(w)) return w;
+                        const k = normalizeForLookup(w);
+                        if (wordDictionary[k]) return wordDictionary[k];
+                        if (brandDictionary[k]) return brandDictionary[k];
+                        if (k.startsWith('ال') && k.length > 3) {
+                            const noAl = k.slice(2);
+                            if (wordDictionary[noAl]) return wordDictionary[noAl];
+                            if (brandDictionary[noAl]) return brandDictionary[noAl];
+                        }
+                        allMatched = false;
+                        return w;
+                    }).join(' ');
+                };
 
-                return normalizeText(`${beforeTrans} ${item.de} ${afterTrans}`);
+                const beforeTrans = mapPart(before);
+                const afterTrans = mapPart(after);
+                return {
+                    text: normalizeText(`${beforeTrans} ${item.de} ${afterTrans}`),
+                    complete: allMatched
+                };
             }
         }
 
-        // 2. ترجمة كلمة بكلمة من القاموس مع المقابل الصوتي عند عدم وجود معنى
-        return clean.split(/\s+/).map(translateWordWithFallback).join(' ');
+        let allMatched = true;
+        const mapped = clean.split(/\s+/).map(w => {
+            if (!/[\u0600-\u06FF]/.test(w)) return w;
+            const k = normalizeForLookup(w);
+            if (wordDictionary[k]) return wordDictionary[k];
+            if (brandDictionary[k]) return brandDictionary[k];
+            if (k.startsWith('ال') && k.length > 3) {
+                const noAl = k.slice(2);
+                if (wordDictionary[noAl]) return wordDictionary[noAl];
+                if (brandDictionary[noAl]) return brandDictionary[noAl];
+            }
+            allMatched = false;
+            return w;
+        }).join(' ');
+
+        return { text: mapped, complete: allMatched };
+    }
+
+    async function resolveProductTranslation(row) {
+        const existing = normalizeText(row['DE Name'] || row['de name'] || row['الاسم (ألماني/لاتيني)'] || row['Translated'] || '');
+        if (existing) return existing;
+
+        const arabicName = normalizeText(row['Produkt'] || row['الاسم (عربي)'] || row['الاسم'] || row['name'] || '');
+        if (!arabicName) return '';
+
+        // 1. تجربة القاموس المحلي الدقيق أولاً
+        const local = translateFromLocalDictOnly(arabicName);
+        if (local.complete) return local.text;
+
+        // 2. إذا بقيت كلمة غير معروفة، نستخدم الترجمة الحقيقية بالمعنى عبر الإنترنت
+        const apiResult = await fetchRealTranslation(arabicName);
+        if (apiResult) return apiResult;
+
+        // 3. في حال عدم وجود إنترنت إطلاقاً، نستخدم القاموس المحلي لما عرفناه مع تحويل الكلمة الناقصة
+        return local.text.split(/\s+/).map(w => /[\u0600-\u06FF]/.test(w) ? transliterateArabic(w) : w).join(' ');
     }
 
     function isValidProductRow(row) {
@@ -608,7 +679,7 @@
         const reader = new FileReader();
         const isCSV = file.name.toLowerCase().endsWith('.csv');
 
-        reader.onload = function(e) {
+        reader.onload = async function(e) {
             try {
                 let workbook;
                 if (isCSV) {
@@ -632,9 +703,21 @@
                     return;
                 }
 
+                // ترجمة المواد غير الموجودة في القاموس المحلي عبر الإنترنت وحفظها في الصف
+                translationStatus.style.display = 'block';
+                generateBtn.disabled = true;
+
+                await Promise.all(parsedExcelData.map(async (row) => {
+                    row._resolvedDeName = await resolveProductTranslation(row);
+                    const arabicBrand = normalizeText(row['Kategorie'] || row['الماركة'] || row['الشركة'] || '');
+                    row._resolvedDeBrand = translateBrand(arabicBrand);
+                }));
+
+                translationStatus.style.display = 'none';
                 renderProductList(parsedExcelData);
             } catch (err) {
                 console.error(err);
+                translationStatus.style.display = 'none';
                 alert('حدث خطأ أثناء قراءة الملف.');
                 selectionContainer.style.display = 'none';
                 generateBtn.disabled = true;
@@ -666,8 +749,8 @@
                 ? `<span style="text-decoration:line-through; color:#94a3b8; font-size:11px; margin-right:5px;">${basePrice}</span> <span style="color:#d32f2f;">${offerPrice} €</span>`
                 : `<span style="color:#1e293b;">${basePrice} €</span>`;
 
-            const deName = normalizeText(row['DE Name'] || row['de name'] || row['الاسم (ألماني/لاتيني)'] || row['Translated'] || '') || translateProduct(name);
-            const deBrand = translateBrand(brand);
+            const deName = row._resolvedDeName || '';
+            const deBrand = row._resolvedDeBrand || '';
 
             const item = document.createElement('div');
             item.className = 'product-item';
@@ -770,7 +853,6 @@
         return '';
     }
 
-    // تصغير تلقائي للخط لمنع تراكب الأسماء الطويلة
     function autoFitText(text, maxFontPx, minFontPx, maxCharsNormal) {
         const len = (text || '').length;
         if (len <= maxCharsNormal) return maxFontPx;
@@ -778,12 +860,11 @@
         return Math.max(minFontPx, Math.round(maxFontPx * Math.pow(ratio, 0.72) * 10) / 10);
     }
 
-    // بناء البطاقة بالتصميم الجديد (مع إصلاح قص أسفل الحروف)
     function createTicketHTML(row, tw, th, fontScale, boxBorder) {
         const arabicName = normalizeText(row['Produkt'] || row['الاسم (عربي)'] || row['الاسم'] || row['name'] || '');
         const arabicBrand = normalizeText(row['Kategorie'] || row['الماركة'] || row['الشركة'] || '');
-        const latinName = normalizeText(row['DE Name'] || row['de name'] || row['الاسم (ألماني/لاتيني)'] || row['Translated'] || '') || translateProduct(arabicName);
-        const latinBrand = translateBrand(arabicBrand);
+        const latinName = row._resolvedDeName || translateFromLocalDictOnly(arabicName).text;
+        const latinBrand = row._resolvedDeBrand || translateBrand(arabicBrand);
 
         const weightRaw = row['Beschreibung'] || row['الوزن'] || row['Unnamed: 4'] || '';
         const basePriceRaw = row['Preis'] || row['السعر الأساسي'] || row['السعر'] || row['price'] || '';
@@ -797,7 +878,6 @@
         const oldPriceNum = hasOffer ? cleanPriceVal(basePriceRaw) : '';
         const grundpreisText = calculateGrundpreis(mainPriceNum, weight);
 
-        // حساب أحجام الخطوط التلقائية للأسماء والماركات
         const arNameSize = autoFitText(arabicName, 14 * fontScale, 7.5 * fontScale, 15);
         const deNameSize = autoFitText(latinName, 12.5 * fontScale, 7 * fontScale, 16);
         const arBrandSize = autoFitText(arabicBrand, 11 * fontScale, 6.5 * fontScale, 14);
@@ -826,7 +906,6 @@
 
             <!-- الوسط: الأسماء والماركات متقابلة تماماً (مع إصلاح قص أسفل الحروف) -->
             <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: ${0.4 * fontScale}mm; padding: ${0.6 * fontScale}mm 0; overflow: visible;">
-                <!-- سطر الاسم -->
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; width: 100%; overflow: visible;">
                     <div style="font-size: ${deNameSize}px; font-weight: 800; color: #0f172a; direction: ltr; text-align: left; max-width: 49%; white-space: nowrap; overflow: visible; line-height: 1.45; padding-bottom: 2px;">
                         ${latinName}
@@ -835,7 +914,6 @@
                         ${arabicName}
                     </div>
                 </div>
-                <!-- سطر الماركة (يظهر فقط إذا وجدت ماركة) -->
                 ${arabicBrand ? `
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; width: 100%; overflow: visible;">
                     <div style="font-size: ${deBrandSize}px; font-weight: 600; color: #475569; direction: ltr; text-align: left; max-width: 49%; white-space: nowrap; overflow: visible; line-height: 1.4; padding-bottom: 2px;">
@@ -849,7 +927,6 @@
 
             <!-- الأسفل: 1/3 للوزن يساراً و 2/3 للسعر يميناً -->
             <div style="display: flex; gap: ${2 * fontScale}mm; height: ${13 * fontScale}mm; align-items: stretch;">
-                <!-- مربع الوزن (1/3) -->
                 <div style="flex: 1; background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 1px;">
                     <div style="font-size: ${14 * fontScale}px; font-weight: 800; color: #0f172a; line-height: 1.05; direction: ltr;">
                         ${weight || '-'}
@@ -859,7 +936,6 @@
                     </div>
                 </div>
 
-                <!-- مربع السعر (2/3) مع توسيط كامل -->
                 <div style="flex: 2; background-color: ${boxBgColor}; border-radius: 4px; display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; padding: 0 3px;">
                     ${oldPriceNum ? `<div style="position: absolute; top: ${2 * fontScale}px; right: ${5 * fontScale}px; font-size: ${9.5 * fontScale}px; text-decoration: line-through; color: #fecaca; font-weight: 700;" dir="ltr">${oldPriceNum} €</div>` : ''}
                     <div style="font-size: ${31 * fontScale}px; font-weight: 900; letter-spacing: -0.5px; line-height: 1; color: #ffffff; display: flex; align-items: baseline; justify-content: center;" dir="ltr">
@@ -872,7 +948,6 @@
         return ticketDiv;
     }
 
-    // تصدير الـ PDF باستخدام jsPDF + html2canvas
     generateBtn.addEventListener('click', async () => {
         const checkedBoxes = document.querySelectorAll('.product-cb:checked');
         const selectedData = Array.from(checkedBoxes).map(cb => parsedExcelData[cb.value]);
@@ -888,8 +963,8 @@
         const printMode = printModeSelect.value;
         const tw_cm = parseFloat(widthInput.value) || 5;
         const th_cm = parseFloat(heightInput.value) || 3;
-        const tw = tw_cm * 10; // مم
-        const th = th_cm * 10; // مم
+        const tw = tw_cm * 10;
+        const th = th_cm * 10;
         const fontScale = Math.min(tw_cm / 7, th_cm / 4.5);
 
         const printArea = document.getElementById('printArea');
